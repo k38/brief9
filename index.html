@@ -306,6 +306,8 @@ const WOOD=[.52,.3,.15,.2],DARK=[.2,.12,.08,.2],PALE=[.78,.56,.32,.2],MAST=[.56,
 // 人: 高さ約1。up で片手を上げる
 function person(B,x,y,z,h,skin,cloth,hat,up=0,face=0){B.at(mm(tr(x,y,z),mm(ry(face),sc(h))),()=>{B.rod([-.07,0,0],[-.06,.34,0],.05,skin,6);B.rod([.07,0,0],[.06,.34,0],.05,skin,6);B.lathe([[.15,.26],[.13,.45],[.15,.64],[.05,.7]],8,cloth);B.ball([0,.83,0],.135,skin,9);if(hat)B.lathe([[.145,.86],[.12,.97],[0,1.02]],9,hat);B.rod([.14,.62,0],up?[.3,.98,.05]:[.21,.34,.05],.04,skin,5);B.rod([-.14,.62,0],up>1?[-.3,.98,.05]:[-.21,.34,.05],.04,skin,5)})}
 // 船: 前が -z。o.rig 'square'|'lateen', o.cross 帆の十字
+// 遠征隊の旗: 白地に緑の十字、王冠つきの F と Y（日誌の1492年10月12日の記述による。細かい形は想像）
+const FLAG=['.........................','..y.y.y...ggggg...y.y.y..','..yyyyy....ggg....yyyyy..','............g............','..ggggg.g...g...g.g...g..','..g.....gg..g..gg.g...g..','..ggg...ggggggggg..g.g...','..g.....gg..g..gg...g....','..g.....g...g...g...g....','..g.........g.......g....','...........ggg...........','..........ggggg..........','.........................'];
 function shipMesh(o){return make(B=>{const n=22,Z=t=>2.2-4.4*t,bw=t=>.82*(t<.35?lerp(.6,1,ss(0,.35,t)):Math.pow(Math.max(0,1-Math.pow((t-.35)/.66,2.3)),.62)),sh=t=>.62+(t>.42?.5*Math.pow((t-.42)/.58,2):.55*Math.pow((.42-t)/.42,2)),kl=t=>-.5+.62*ss(.78,1,t);
  const pt=(t,u,g)=>[g*bw(t)*Math.pow(Math.sin(u*Math.PI/2),.65),lerp(kl(t),sh(t),Math.pow(u,1.25)),Z(t)];
  for(const g of[-1,1])for(let i=0;i<n;i++)for(let j=0;j<8;j++){const a=i/n,b=(i+1)/n,u=j/8,v=(j+1)/8,p=[pt(a,u,g),pt(b,u,g),pt(b,v,g),pt(a,v,g)],nn=V.nrm(V.cross(V.sub(p[1],p[0]),V.sub(p[3],p[0])));const c=j<4?DARK:j===5||j===7?DARK:WOOD;B.tri([p[0],p[1],p[2]],[nn,nn,nn],c);B.tri([p[0],p[2],p[3]],[nn,nn,nn],c)}
@@ -320,12 +322,13 @@ function shipMesh(o){return make(B=>{const n=22,Z=t=>2.2-4.4*t,bw=t=>.82*(t<.35?
   for(let i=0;i<m;i++)for(let j=0;j<k;j++){const u=(i+.5)/m*2-1,v=((j+.5)/k*2-1),au=Math.abs(u),av=Math.abs(v),x=cross&&((au<.1+av*.12&&av<.62)||(av<.1+au*.13&&au<.6)),p=[f(i,j),f(i+1,j),f(i+1,j+1),f(i,j+1)],nn=V.nrm(V.cross(V.sub(p[1],p[0]),V.sub(p[3],p[0])));const c=x?RED:SAIL;B.tri([p[0],p[1],p[2]],[nn,nn,nn],c);B.tri([p[0],p[2],p[3]],[nn,nn,nn],c)}
   B.rod([-wt*1.12,yt+.03,z-.06],[wt*1.12,yt+.03,z-.06],.035,MAST,6)};
  const lat=(z,yb,ym,lf,la,g=.16)=>{const a=[0,yb,z-lf],b=[0,ym,z+la*.55],c=[0,yb+.05,z+la],m=12;const f=(u,v)=>{const p=V.mix(V.mix(a,b,u),c,v*u+0);const e=V.mix(a,V.mix(b,c,v),u);e[0]=g*Math.sin(Math.PI*u)*Math.sin(Math.PI*(.15+.7*v));return e};for(let i=0;i<m;i++)for(let j=0;j<m;j++)B.q(f(i/m,j/m),f((i+1)/m,j/m),f((i+1)/m,(j+1)/m),f(i/m,(j+1)/m),SAIL);B.rod(V.add(a,V.sub(b,a),-.05),V.add(a,V.sub(b,a),1.08),.032,MAST,5)};
- const mast=(z,h,r=.055)=>B.rod([0,.3,z],[0,h,z],r,MAST,7,r*.55),flag=(y,z,c)=>{B.q([0,y,z],[0,y-.26,z],[.1,y-.22,z-.5],[.1,y+.02,z-.5],c)};
+ const mast=(z,h,r=.055)=>B.rod([0,.3,z],[0,h,z],r,MAST,7,r*.55),flag=(y,z)=>{const n=FLAG[0].length,m=FLAG.length,w=1.15,hh=.68,C={'.':[1,.98,.92,-1],g:[.06,.45,.2,-1],y:[.93,.68,.12,-1]};
+  for(const g of[-1,1])for(let j=0;j<m;j++)for(let i=0;i<n;i++){const P=(a,b)=>{const t=g>0?a/n:1-a/n;return[g*.006+.42*t+.07*Math.sin(t*6),y-hh*b/m-.05*Math.sin(t*4),z-w*t]};B.q(P(i,j),P(i,j+1),P(i+1,j+1),P(i+1,j),C[FLAG[j][i]])}};
  const zm=.1;
- if(o.rig==='square'){mast(zm,4.75,.075);sq(zm-.12,1.25,3.3,1.42,1.2,.42,1);if(o.big){sq(zm-.1,3.55,4.25,.62,.42,.12,0);B.lathe([[.1,3.5],[.24,3.56],[.27,3.82]],10,PALE,[1,0,0],[0,0,1],[0,1,0],[0,.1,zm]);person(B,0,3.68,zm+.1,.42,SKIN,[.75,.2,.15,0],[.8,.15,.1,0])}
+ if(o.rig==='square'){mast(zm,5.25,.075);sq(zm-.12,1.25,3.3,1.42,1.2,.42,1);if(o.big){sq(zm-.1,3.55,4.25,.62,.42,.12,0);B.lathe([[.1,3.5],[.24,3.56],[.27,3.82]],10,PALE,[1,0,0],[0,0,1],[0,1,0],[0,.1,zm]);person(B,0,3.68,zm+.1,.42,SKIN,[.75,.2,.15,0],[.8,.15,.1,0])}
   mast(-1.45,3.05);sq(-1.55,1.45,2.55,.78,.66,.24,1);mast(1.6,2.9);lat(1.6,1.45,2.75,.55,.85)}
- else{mast(zm-.3,3.5,.07);lat(-.2,.95,3.6,1.5,1.35,.3);mast(1.35,2.7);lat(1.35,1.15,2.75,.6,.8)}
- flag(o.rig==='square'?4.75:3.6,o.rig==='square'?zm:zm-.3,[.16,.5,.3,-1]);
+ else{mast(zm-.3,4.5,.07);lat(-.2,.95,3.6,1.5,1.35,.3);mast(1.35,2.7);lat(1.35,1.15,2.75,.6,.8)}
+ flag(o.rig==='square'?5.2:4.45,o.rig==='square'?zm:zm-.3);
  B.rod([0,1.0,-2.1],[0,1.75,-3.05],.04,MAST,6,.025);
  const top=o.rig==='square'?3.5:3;for(const g of[-1,1]){for(let i=0;i<4;i++)B.rod([g*bw(.5)*.98,.62,zm-.3+i*.22],[g*.05,top,zm],.011,ROPE,3);for(let i=1;i<6;i++){const k=i/6;B.rod([g*lerp(.8,.05,k),lerp(.62,top,k),lerp(-.2,zm,k)],[g*lerp(.8,.05,k),lerp(.62,top,k),lerp(.46,zm,k)],.008,ROPE,3)}}
  B.rod([0,o.rig==='square'?4.4:3.4,zm-.05],[0,1.7,-2.95],.01,ROPE,3);
